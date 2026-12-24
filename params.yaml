@@ -4,6 +4,7 @@ data:
   test_fold: 1
   train_path: data/processed/train.csv
   test_path: data/processed/test.csv
+  train_features_path: data/processed/train_features.npz
   test_features_path: data/processed/test_features.npz
 
 features:
@@ -15,14 +16,20 @@ features:
     max_features: 50000
 
 train:
-  model: random_forest
+  model: logistic_regression
   random_state: 42
-  random_forest:
-    n_estimators: 100
-    max_depth: 10
-    min_samples_split: 2
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    solver: liblinear
 
 model:
   preprocessor_path: models/preprocessor.pkl
   artifact_path: models/model.pkl
+  manifest_path: models/manifest.json
   experiment_name: fake-review-detection
+
+reports:
+  metrics_path: reports/metrics.json
+  evaluation_path: reports/evaluation.json
+  confusion_matrix_path: reports/confusion_matrix.png

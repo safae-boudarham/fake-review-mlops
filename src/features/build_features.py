@@ -43,6 +43,7 @@ def run(params):
     train, test = split_data(df, params)
     vectorizer = build_preprocessor(params)
     X_train = vectorizer.fit_transform(train[text])
+    X_train = vectorizer.fit_transform(train[text])
     X_test = vectorizer.transform(test[text])
     train.to_csv(output_path(paths["train_path"]), index=False, lineterminator="\n")
     test.to_csv(output_path(paths["test_path"]), index=False, lineterminator="\n")
