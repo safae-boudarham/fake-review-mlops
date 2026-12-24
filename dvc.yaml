@@ -1,2 +1,82 @@
-# Reserved for Week 2 (Chapter 7). No DVC stages are implemented in Week 1.
-stages: {}
+stages:
+  process:
+    cmd: python -m src.data.process
+    deps:
+      - data/raw/reviews.csv
+      - src/data/process.py
+    params:
+      - params.yaml:
+          - data.raw_path
+          - data.cleaned_path
+          - features.target
+    outs:
+      - data/processed/cleaned.csv:
+          cache: true
+
+  featurize:
+    cmd: python -m src.features.build_features
+    deps:
+      - data/processed/cleaned.csv
+      - src/features/build_features.py
+    params:
+      - params.yaml:
+          - data.cleaned_path
+          - data.test_fold
+          - data.train_path
+          - data.test_path
+          - data.train_features_path
+          - data.test_features_path
+          - features.text
+          - features.target
+          - features.tfidf
+          - model.preprocessor_path
+    outs:
+      - data/processed/train.csv:
+          cache: true
+      - data/processed/test.csv:
+          cache: true
+      - data/processed/train_features.npz:
+          cache: true
+      - data/processed/test_features.npz:
+          cache: true
+      - models/preprocessor.pkl:
+          cache: true
+
+  train:
+    cmd: python -m src.models.train
+    deps:
+      - src/models/train.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - data/processed/train_features.npz
+      - data/processed/test_features.npz
+      - models/preprocessor.pkl
+    params:
+      - params.yaml:
+          - data.train_path
+          - data.test_path
+          - data.train_features_path
+          - data.test_features_path
+          - features.text
+          - features.target
+          - train.model
+          - train.random_state
+          - train.logistic_regression
+          - model.preprocessor_path
+          - model.artifact_path
+          - model.manifest_path
+          - reports.metrics_path
+          - reports.evaluation_path
+          - reports.confusion_matrix_path
+    outs:
+      - models/model.pkl:
+          cache: true
+      - models/manifest.json:
+          cache: true
+      - reports/evaluation.json:
+          cache: true
+      - reports/confusion_matrix.png:
+          cache: true
+    metrics:
+      - reports/metrics.json:
+          cache: false
