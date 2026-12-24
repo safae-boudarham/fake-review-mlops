@@ -125,9 +125,7 @@ Optional if the automatic download fails during setup: download
 the original ZIP in your browser from the source URL, retain its name and run
 `python -m src.data.download --archive "C:\Path\To\op_spam_v1.4.zip"`.
 You can also use PowerShell: `curl.exe -L "https://myleott.com/op_spam_v1.4.zip" -o "data/raw/op_spam_v1.4.zip"` followed by `python -m src.data.download --archive data/raw/op_spam_v1.4.zip`. The ZIP must match the archive checksum in params.yaml. Do not use a different
-dataset or relabel manually. If you wish to test downloading from scratch,
-move the existing data/raw/reviews.csv outside the repo first.
-Both teammates can reproduce the canonical CSV from the same source.
+dataset or relabel manually.
 
 ## 5. Verified baseline results
 
@@ -179,100 +177,8 @@ They call production functions, so notebook calculations cannot diverge
 from the command-line pipeline. Notebook output is not a second dataset.
 Clear all cell outputs before committing to keep Git diffs small.
 The notebooks can regenerate the same artifacts; do not run two pipelines
-concurrently in one checkout. On both teammates' PCs regenerate the saved
-artifacts through the scripts instead of relying on foreign pickle files.
+concurrently in one checkout.
 
-## 7. GitHub collaboration (Week 1)
-
-**Recommended division:**
-- Ismail (Data Engineer): dataset acquisition, raw checks, process.py,
-  notebooks 00 and 01, data provenance and reproducibility.
-- Teammate (Data Scientist / ML Engineer): build_features.py, train.py,
-  predict.py, notebooks 02 and 03, tests and evaluation.
-- Together: compare metrics, review each other's changes, complete report.
-
-One person creates a new empty GitHub repository named fake-review-mlops
-(no auto README/license/ignore), adds teammate as collaborator, and uses
-the repository root created by extracting this archive:
-
-```powershell
-git init -b main
-git add .
-git status --short
-git commit -m "feat: complete Week 1 ML baseline"
-git remote add origin https://github.com/YOUR-USERNAME/fake-review-mlops.git
-git push -u origin main
-```
-
-Replace YOUR-USERNAME with the repository owner's real GitHub username.
-Review git status before committing. It should include src, tests,
-configuration, notebooks (without outputs), dataset attribution files,
-README, reserved files, metrics.json and the weekly report. It must not
-include .venv, raw/processed CSVs, NPZ files, PKLs, manifest or generated
-evaluation plots/json. No DVC setup is done today.
-
-Teammate accepts invite and clones (choose a parent directory, outside any
-existing copy so clone can create a new folder):
-```powershell
-git clone https://github.com/YOUR-USERNAME/fake-review-mlops.git
-cd fake-review-mlops
-```
-The teammate follows sections 3–5 to download the same corpus and recreate
-artifacts. Never copy a teammate's .venv or untrusted pickles.
-
-For independent review and real edits, each starts from current main:
-```powershell
-git switch main
-git pull --ff-only origin main
-```
-Ismail:
-```powershell
-git switch -c week1-data
-# Make and verify any needed data/EDA changes, then:
-git add src/data notebooks/00_data_engineers.ipynb notebooks/01_eda.ipynb
-git diff --cached
-git commit -m "review: validate data and EDA"
-git push -u origin week1-data
-```
-Teammate:
-```powershell
-git switch -c week1-model
-# Make and verify any needed feature/model/test changes, then:
-git add src/features src/models tests notebooks/02_feature_engineering.ipynb notebooks/03_experimentation.ipynb
-git diff --cached
-git commit -m "review: validate feature and model pipeline"
-git push -u origin week1-model
-```
-Only run commit/push if you actually made edits. Do not manufacture commits.
-Open PRs into main, review code, merge one then the other. If GitHub reports
-a conflict, coordinate on the file, update the branch using
-`git fetch origin` and `git merge origin/main`, resolve, stage, commit, push.
-Do not force-push. Both then switch main and pull --ff-only. Rerun pipeline
-and tests. The owner alone updates shared params.yaml, README, metrics.json
-and weekly report after both code branches merge and a final reproducible run.
-
-## 8. Future compatibility (not implemented yet)
-
-- Week 2: use three DVC stages called process, featurize, train. The
-  stage commands are the commands in section 4; use module invocation
-  from root. DVC raw input = data/raw/reviews.csv. Stage file contracts
-  are section 1. Declare src/config.py and all imported local code as
-  dependencies where used, plus requirements.txt and the relevant params.
-  Featurize owns split CSVs, NPZ matrices, preprocessor; train owns model,
-  manifest and evaluation outputs; metrics.json is a Git-tracked DVC metric.
-  No overlapping output ownership; do not separately dvc add stage outputs.
-  Use one shared accessible remote, not a private local folder on only one PC.
-- Week 3: log parameters/metrics/artifacts; register a text-to-label pipeline
-  (normalization + fitted vectorizer + classifier), or bundle the matched
-  artifact pair and preprocessing code so registration cannot lose the TF-IDF step.
-  Compare C on training folds before testing; API must load matching artifacts.
-- Week 4: automate offline tests and reproducible stage checks.
-- Week 5: FastAPI + Docker; reuse load_artifacts/predict_review. Streamlit calls API.
-- Week 6: use training text as reference, incoming texts separately.
-  Monitor useful text/model statistics; retraining requires assessment.
-- Week 7: test integration, document and demonstrate.
-dvc.yaml, Dockerfile and docker-compose.yml are intentionally inactive
-reserved files. No future-phase dependencies or services are installed.
 
 ## 9. Troubleshooting
 
@@ -290,14 +196,3 @@ reserved files. No future-phase dependencies or services are installed.
 | Push denied | Accept the owner invitation, authenticate in Git, check git remote -v. |
 | Notebook imports fail | Select .venv kernel, ensure notebooks are inside repository. |
 
-## 10. Submission checklist
-
-- [x] Verified and parsed the real source corpus in development environment.
-- [x] Cleaned, explored, split before fitting, generated TF-IDF.
-- [x] Trained and evaluated Logistic Regression with actual metrics.
-- [x] Saved reusable model, vectorizer and manifest.
-- [x] Added four notebooks, configuration, scripts and tests.
-- [x] Tested script pipeline and local prediction in development environment.
-- [ ] Both students reproduce on Windows and capture their actual screenshots.
-- [ ] Complete names in report, verify Git commits and merged PRs, submit.
-- [ ] Week 2 DVC only when requested.
