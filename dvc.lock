@@ -112,7 +112,7 @@ stages:
         reports.evaluation_path: reports/evaluation.json
         reports.metrics_path: reports/metrics.json
         train.logistic_regression:
-          C: 1.0
+          C: 10.0
           max_iter: 1000
           solver: liblinear
         train.model: logistic_regression
@@ -120,21 +120,21 @@ stages:
     outs:
     - path: models/manifest.json
       hash: md5
-      md5: 387fff7469b85f415d2899910fd53151
+      md5: d53cbf41be035192cda1d597ef47476b
       size: 296
     - path: models/model.pkl
       hash: md5
-      md5: bc5cc356d35fb5981234c8f024baa06d
+      md5: 95eb16fabd1cdec8bbad5f8b8ae93dbb
       size: 401019
     - path: reports/confusion_matrix.png
       hash: md5
-      md5: bfbdb52b0a68c89a5db64181ace3ab01
-      size: 25304
+      md5: 1cca1785619e66e53e426ac43bcc7490
+      size: 25240
     - path: reports/evaluation.json
       hash: md5
-      md5: e262f5d8264c378336efb055f774f9a3
-      size: 1544
+      md5: 2d7de48a0ffb996a5d062e557621db22
+      size: 1539
     - path: reports/metrics.json
       hash: md5
-      md5: 06740701008af899be6d1d3eb9a6162f
-      size: 127
+      md5: cce44069eae46d24fd328db746e41033
+      size: 122
