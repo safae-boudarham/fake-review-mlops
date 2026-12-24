@@ -1,2 +1,54 @@
-# Reserved for Week 2 (Chapter 7). No DVC stages are implemented in Week 1.
-stages: {}
+stages:
+  process:
+    cmd: python -m src.data.process
+    deps:
+      - data/raw/reviews.csv
+      - src/data/process.py
+    params:
+      - params.yaml:
+          - data.raw_path
+          - data.cleaned_path
+          - features.target
+    outs:
+      - data/processed/cleaned.csv:
+          cache: true
+
+  featurize:
+    cmd: python -m src.features.build_features
+    deps:
+      - data/processed/cleaned.csv
+      - src/features/build_features.py
+    params:
+      - params.yaml:
+          - features.target
+          - features.numerical
+          - features.categorical
+          - data.cleaned_path
+          - data.features_path
+    outs:
+      - data/processed/features.csv:
+          cache: true
+      - models/preprocessor.pkl:
+          cache: true
+
+  train:
+    cmd: python -m src.models.train
+    deps:
+      - src/models/train.py
+      - data/processed/features.csv
+      - models/preprocessor.pkl
+    params:
+      - params.yaml:
+          - train.model
+          - train.random_state
+          - train.random_forest
+          - data.test_size
+          - features.target
+          - model.experiment_name
+          - model.artifact_path
+    outs:
+      - models/model.pkl:
+          cache: true
+    metrics:
+      - metrics.json:
+          cache: false
