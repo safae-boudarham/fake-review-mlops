@@ -10,8 +10,7 @@ stages:
           - data.cleaned_path
           - features.target
     outs:
-      - data/processed/cleaned.csv:
-          cache: true
+      - data/processed/cleaned.csv
 
   featurize:
     cmd: python -m src.features.build_features
@@ -31,16 +30,11 @@ stages:
           - features.tfidf
           - model.preprocessor_path
     outs:
-      - data/processed/train.csv:
-          cache: true
-      - data/processed/test.csv:
-          cache: true
-      - data/processed/train_features.npz:
-          cache: true
-      - data/processed/test_features.npz:
-          cache: true
-      - models/preprocessor.pkl:
-          cache: true
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - data/processed/train_features.npz
+      - data/processed/test_features.npz
+      - models/preprocessor.pkl
 
   train:
     cmd: python -m src.models.train
@@ -69,14 +63,10 @@ stages:
           - reports.evaluation_path
           - reports.confusion_matrix_path
     outs:
-      - models/model.pkl:
-          cache: true
-      - models/manifest.json:
-          cache: true
-      - reports/evaluation.json:
-          cache: true
-      - reports/confusion_matrix.png:
-          cache: true
+      - models/model.pkl
+      - models/manifest.json
+      - reports/evaluation.json
+      - reports/confusion_matrix.png
     metrics:
       - reports/metrics.json:
           cache: false
