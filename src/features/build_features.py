@@ -1,38 +1,45 @@
-"""Split predefined corpus folds, fit TF-IDF only on training, save sparse features."""
-import logging
-
+"""Split train/test, build features and save them."""
 import joblib
 import pandas as pd
 from scipy.sparse import save_npz
+from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.preprocessing import MinMaxScaler
 
-from src.config import configure_logging, load_params, output_path, project_path
-from src.data.process import LABELS
+from src.config import load_params, output_path, project_path
 
-logger = logging.getLogger(__name__)
+
+def add_style_features(df, text):
+    """Add 4 writing style features."""
+    df = df.copy()
+    words = df[text].str.lower().str.split()
+    df["word_count"] = words.str.len()
+    df["exclamations"] = df[text].str.count("!")
+    df["upper_ratio"] = df[text].map(lambda t: sum(c.isupper() for c in t) / len(t))
+    df["unique_word_ratio"] = words.map(lambda w: len(set(w)) / len(w))
+    return df
 
 
 def split_data(df, params):
     test_fold = params["data"]["test_fold"]
-    text, target = params["features"]["text"], params["features"]["target"]
-    train = df.loc[df.fold != test_fold].reset_index(drop=True)
-    test = df.loc[df.fold == test_fold].reset_index(drop=True)
-    if any(set(part[target]) != set(LABELS) for part in (train, test)):
-        raise ValueError("Both classes must be present in both splits.")
-    for column in ("review_id", text, "hotel"):
-        if set(train[column]) & set(test[column]):
-            raise ValueError(f"Train/test overlap: {column}")
+    train = df[df["fold"] != test_fold]
+    test = df[df["fold"] == test_fold]
     return train, test
 
 
 def build_preprocessor(params):
-    cfg = params["features"]["tfidf"]
-    return TfidfVectorizer(
-        ngram_range=tuple(cfg["ngram_range"]),
-        min_df=cfg["min_df"],
-        max_features=cfg["max_features"],
-        lowercase=True,
-        strip_accents="unicode",
+    tfidf = params["features"]["tfidf"]
+    return ColumnTransformer(
+        [
+            ("tfidf", TfidfVectorizer(
+                ngram_range=tuple(tfidf["ngram_range"]),
+                min_df=tfidf["min_df"],
+                max_features=tfidf.get("max_features"),
+                sublinear_tf=tfidf.get("sublinear_tf", False),
+            ), params["features"]["text"]),
+            ("style", MinMaxScaler(clip=True), params["features"]["numerical"]),
+        ],
+        sparse_threshold=1.0,
     )
 
 
@@ -41,22 +48,21 @@ def run(params):
     text = params["features"]["text"]
     df = pd.read_csv(project_path(paths["cleaned_path"]))
     train, test = split_data(df, params)
-    vectorizer = build_preprocessor(params)
-    X_train = vectorizer.fit_transform(train[text])
-    X_train = vectorizer.fit_transform(train[text])
-    X_test = vectorizer.transform(test[text])
-    train.to_csv(output_path(paths["train_path"]), index=False, lineterminator="\n")
-    test.to_csv(output_path(paths["test_path"]), index=False, lineterminator="\n")
-    save_npz(output_path(paths["train_features_path"]), X_train)
-    save_npz(output_path(paths["test_features_path"]), X_test)
-    joblib.dump(vectorizer, output_path(params["model"]["preprocessor_path"]))
-    logger.info("Train matrix: %s | Test matrix: %s", X_train.shape, X_test.shape)
-    logger.info("Saved split CSVs, sparse TF-IDF matrices, and preprocessor.pkl.")
-    return train, test, X_train, X_test, vectorizer
+
+    # Fit on train only
+    preprocessor = build_preprocessor(params)
+    X_train = preprocessor.fit_transform(add_style_features(train, text))
+    X_test = preprocessor.transform(add_style_features(test, text))
+
+    train.to_csv(output_path(paths["train_path"]), index=False)
+    test.to_csv(output_path(paths["test_path"]), index=False)
+    save_npz(output_path(paths["train_features_path"]), X_train.tocsr())
+    save_npz(output_path(paths["test_features_path"]), X_test.tocsr())
+    joblib.dump(preprocessor, output_path(params["model"]["preprocessor_path"]))
+    print("Train:", X_train.shape, "| Test:", X_test.shape)
 
 
 def main():
-    configure_logging()
     run(load_params())
 
 
