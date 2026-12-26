@@ -1,7 +1,7 @@
 data:
   raw_path: data/raw/reviews.csv
   cleaned_path: data/processed/cleaned.csv
-  test_fold: 1
+  test_fold: 5
   train_path: data/processed/train.csv
   test_path: data/processed/test.csv
   train_features_path: data/processed/train_features.npz
@@ -10,18 +10,17 @@ data:
 features:
   text: text
   target: label
+  numerical: [word_count, exclamations, upper_ratio, unique_word_ratio]
   tfidf:
     ngram_range: [1, 2]
-    min_df: 1
-    max_features: 50000
+    min_df: 2
+    sublinear_tf: true
 
 train:
-  model: logistic_regression
+  model: naive_bayes
   random_state: 42
-  logistic_regression:
-    C: 10.0
-    max_iter: 1000
-    solver: liblinear
+  naive_bayes:
+    alpha: 0.5
 
 model:
   preprocessor_path: models/preprocessor.pkl
