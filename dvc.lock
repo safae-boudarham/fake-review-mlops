@@ -9,132 +9,146 @@ stages:
       size: 1477185
     - path: src/data/process.py
       hash: md5
-      md5: c0e2c4169d6c695fe374b0d1e3c321fa
-      size: 2614
+      md5: 940bb518445d2306867475a72146bcec
+      size: 1371
     params:
       params.yaml:
         data.cleaned_path: data/processed/cleaned.csv
         data.raw_path: data/raw/reviews.csv
         features.target: label
+        features.text: text
     outs:
     - path: data/processed/cleaned.csv
       hash: md5
-      md5: e3146ddb0f91e60e065b6d73a0f055c3
-      size: 1470608
+      md5: 17ec80a56461a589ad4af20153cc39e7
+      size: 1474593
   featurize:
     cmd: python -m src.features.build_features
     deps:
     - path: data/processed/cleaned.csv
       hash: md5
-      md5: e3146ddb0f91e60e065b6d73a0f055c3
-      size: 1470608
+      md5: 17ec80a56461a589ad4af20153cc39e7
+      size: 1474593
     - path: src/features/build_features.py
       hash: md5
-      md5: 324c761fb8aa802eeb58e675d4ea3417
-      size: 2411
+      md5: 1a4c62a5d43eb7686b6ddb0247232bb5
+      size: 2407
     params:
       params.yaml:
-        data.cleaned_path: data/processed/cleaned.csv
-        data.test_features_path: data/processed/test_features.npz
-        data.test_fold: 1
-        data.test_path: data/processed/test.csv
-        data.train_features_path: data/processed/train_features.npz
-        data.train_path: data/processed/train.csv
-        features.target: label
-        features.text: text
-        features.tfidf:
-          ngram_range:
-          - 1
-          - 2
-          min_df: 1
-          max_features: 50000
+        data:
+          raw_path: data/raw/reviews.csv
+          cleaned_path: data/processed/cleaned.csv
+          test_fold: 5
+          train_path: data/processed/train.csv
+          test_path: data/processed/test.csv
+          train_features_path: data/processed/train_features.npz
+          test_features_path: data/processed/test_features.npz
+        features:
+          text: text
+          target: label
+          numerical:
+          - word_count
+          - exclamations
+          - upper_ratio
+          - unique_word_ratio
+          tfidf:
+            ngram_range:
+            - 1
+            - 2
+            min_df: 2
+            sublinear_tf: true
         model.preprocessor_path: models/preprocessor.pkl
     outs:
     - path: data/processed/test.csv
       hash: md5
-      md5: 5ade63896ee3052392582f6b1de08d38
-      size: 281563
+      md5: 4c8cbbcf3f154884e1e226b42fa1a053
+      size: 292743
     - path: data/processed/test_features.npz
       hash: md5
-      md5: 6db0b284c72c6cd194d266d55ef5a84e
-      size: 379091
+      md5: 74fecdb426e7893b19dc03c64a8d5e8c
+      size: 393383
     - path: data/processed/train.csv
       hash: md5
-      md5: 242b9d5f8f1a55a4f63befe347930566
-      size: 1189093
+      md5: ee6d3e8149e9eb880914248e95b656e4
+      size: 1181899
     - path: data/processed/train_features.npz
       hash: md5
-      md5: ac97eeec92fc882ba4f77728afda0480
-      size: 1803257
+      md5: 28039d5d01fe55dfe4e72da8a28f2ef9
+      size: 1670677
     - path: models/preprocessor.pkl
       hash: md5
-      md5: c1a44262eb1cf8c6b28a1461b8cf9f8a
-      size: 2019914
+      md5: e76f017dceffa63df923d7de4d94f43e
+      size: 538668
   train:
     cmd: python -m src.models.train
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: 5ade63896ee3052392582f6b1de08d38
-      size: 281563
+      md5: 4c8cbbcf3f154884e1e226b42fa1a053
+      size: 292743
     - path: data/processed/test_features.npz
       hash: md5
-      md5: 6db0b284c72c6cd194d266d55ef5a84e
-      size: 379091
+      md5: 74fecdb426e7893b19dc03c64a8d5e8c
+      size: 393383
     - path: data/processed/train.csv
       hash: md5
-      md5: 242b9d5f8f1a55a4f63befe347930566
-      size: 1189093
+      md5: ee6d3e8149e9eb880914248e95b656e4
+      size: 1181899
     - path: data/processed/train_features.npz
       hash: md5
-      md5: ac97eeec92fc882ba4f77728afda0480
-      size: 1803257
+      md5: 28039d5d01fe55dfe4e72da8a28f2ef9
+      size: 1670677
     - path: models/preprocessor.pkl
       hash: md5
-      md5: c1a44262eb1cf8c6b28a1461b8cf9f8a
-      size: 2019914
+      md5: e76f017dceffa63df923d7de4d94f43e
+      size: 538668
     - path: src/models/train.py
       hash: md5
-      md5: 6eb41034f09a22b2d28ee468246e2ee9
-      size: 4789
+      md5: d4b6e8e14bf6f3835c39f3a2ed3d2f53
+      size: 2729
     params:
       params.yaml:
-        data.test_features_path: data/processed/test_features.npz
-        data.test_path: data/processed/test.csv
-        data.train_features_path: data/processed/train_features.npz
-        data.train_path: data/processed/train.csv
+        data:
+          raw_path: data/raw/reviews.csv
+          cleaned_path: data/processed/cleaned.csv
+          test_fold: 5
+          train_path: data/processed/train.csv
+          test_path: data/processed/test.csv
+          train_features_path: data/processed/train_features.npz
+          test_features_path: data/processed/test_features.npz
         features.target: label
-        features.text: text
-        model.artifact_path: models/model.pkl
-        model.manifest_path: models/manifest.json
-        model.preprocessor_path: models/preprocessor.pkl
-        reports.confusion_matrix_path: reports/confusion_matrix.png
-        reports.evaluation_path: reports/evaluation.json
-        reports.metrics_path: reports/metrics.json
-        train.logistic_regression:
-          C: 10.0
-          max_iter: 1000
-          solver: liblinear
-        train.model: logistic_regression
-        train.random_state: 42
+        model:
+          preprocessor_path: models/preprocessor.pkl
+          artifact_path: models/model.pkl
+          manifest_path: models/manifest.json
+          experiment_name: fake-review-detection
+        reports:
+          metrics_path: reports/metrics.json
+          evaluation_path: reports/evaluation.json
+          confusion_matrix_path: reports/confusion_matrix.png
+        train:
+          model: naive_bayes
+          random_state: 42
+          naive_bayes:
+            alpha: 0.5
     outs:
     - path: models/manifest.json
       hash: md5
-      md5: d53cbf41be035192cda1d597ef47476b
+      md5: 122c69e9cf75b5a1d373410e22b0186e
       size: 296
     - path: models/model.pkl
       hash: md5
-      md5: 95eb16fabd1cdec8bbad5f8b8ae93dbb
-      size: 401019
+      md5: 65ae70b5da0946cd5e1f570f6d39fe21
+      size: 735959
     - path: reports/confusion_matrix.png
       hash: md5
-      md5: 1cca1785619e66e53e426ac43bcc7490
-      size: 25240
+      md5: d11b7b37713378eba695fa975d775341
+      size: 16063
     - path: reports/evaluation.json
       hash: md5
-      md5: 2d7de48a0ffb996a5d062e557621db22
-      size: 1539
+      md5: d99bbe6e8f4438103113c1cd088a3a4e
+      size: 181
     - path: reports/metrics.json
       hash: md5
-      md5: cce44069eae46d24fd328db746e41033
-      size: 122
+      md5: f30ec10507a8033aefe5ac74879a1fd1
+      size: 116

@@ -1,16 +1,15 @@
 data:
   raw_path: data/raw/reviews.csv
   cleaned_path: data/processed/cleaned.csv
-  features_path: data/processed/features.pkl
   test_fold: 5
-  random_state: 42
+  train_path: data/processed/train.csv
+  test_path: data/processed/test.csv
+  train_features_path: data/processed/train_features.npz
+  test_features_path: data/processed/test_features.npz
 
 features:
-  # The column we are trying to predict
-  target: label
-  # Column containing the review text (TF-IDF)
   text: text
-  # Style features computed from the text
+  target: label
   numerical: [word_count, exclamations, upper_ratio, unique_word_ratio]
   tfidf:
     ngram_range: [1, 2]
@@ -18,7 +17,6 @@ features:
     sublinear_tf: true
 
 train:
-  # Which model to use: "naive_bayes", "logistic_regression" or "linear_svm"
   model: naive_bayes
   random_state: 42
   naive_bayes:
@@ -27,4 +25,10 @@ train:
 model:
   preprocessor_path: models/preprocessor.pkl
   artifact_path: models/model.pkl
+  manifest_path: models/manifest.json
   experiment_name: fake-review-detection
+
+reports:
+  metrics_path: reports/metrics.json
+  evaluation_path: reports/evaluation.json
+  confusion_matrix_path: reports/confusion_matrix.png
