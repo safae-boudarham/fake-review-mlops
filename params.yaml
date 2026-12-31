@@ -17,7 +17,7 @@ features:
     sublinear_tf: true
 
 train:
-  model: naive_bayes
+  model: linear_svc
   random_state: 42
   naive_bayes:
     alpha: 0.5
