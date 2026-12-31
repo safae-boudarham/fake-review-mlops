@@ -1,0 +1,16 @@
+{
+  "confusion_matrix_labels": [
+    "truthful",
+    "deceptive"
+  ],
+  "confusion_matrix": [
+    [
+      149,
+      11
+    ],
+    [
+      19,
+      141
+    ]
+  ]
+}

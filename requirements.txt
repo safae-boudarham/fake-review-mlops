@@ -6,5 +6,6 @@ scikit-learn==1.8.0
 joblib==1.5.3
 PyYAML==6.0.3
 matplotlib==3.10.8
+mlflow>=2.15,<4
 # Notebook kernel for VS Code (not needed to run the production scripts)
 ipykernel==6.30.1
