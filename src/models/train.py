@@ -16,6 +16,7 @@ from sklearn.metrics import (
     f1_score, precision_score, recall_score,
 )
 from sklearn.naive_bayes import MultinomialNB
+from sklearn.svm import LinearSVC
 
 from src.config import load_params, output_path, project_path, sha256, write_json
 from src.data.process import LABELS
@@ -27,6 +28,8 @@ def get_model(params):
         return MultinomialNB(**cfg["naive_bayes"])
     if cfg["model"] == "logistic_regression":
         return LogisticRegression(random_state=cfg["random_state"], **cfg["logistic_regression"])
+    if cfg["model"] == "linear_svc":
+        return LinearSVC(random_state=cfg["random_state"], **cfg["linear_svc"])
     raise ValueError("Unknown model: " + cfg["model"])
 
 
