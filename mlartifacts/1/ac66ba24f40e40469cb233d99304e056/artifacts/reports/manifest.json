@@ -1,0 +1,10 @@
+{
+  "model_sha256": "fa8625d677c9acec2a6bba0b1f13c2ff3b1f600edc43fda9bef4645272675102",
+  "preprocessor_sha256": "2d2653c45556749e9171e659648ebc95363279bf2d14d50c440e8fc3e068b30b",
+  "sklearn_version": "1.10.0",
+  "n_features": 22972,
+  "labels": [
+    "deceptive",
+    "truthful"
+  ]
+}
